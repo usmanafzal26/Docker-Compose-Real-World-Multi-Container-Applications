@@ -36,28 +36,8 @@ Docker Compose manages the application stack, allowing all services to be config
 
 ---
 
-## 2. Application Architecture
-
-### Initial Architecture
-
-flowchart TD
-    U["User / Browser"]
-    W["Flask Web Application"]
-    D[("MySQL Database")]
-    R[("Redis Cache")]
-
-    U -->|"HTTP :5000"| W
-    W -->|"Database Connection"| D
-    W -->|"Cache Connection"| R
-
-    subgraph Docker_Compose["Docker Compose Environment"]
-        W
-        D
-        R
-    end
-
 ```
-
+```
 ### Services and Their Responsibilities
 
 | Service | Technology | Purpose |
