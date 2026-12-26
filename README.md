@@ -40,24 +40,22 @@ Docker Compose manages the application stack, allowing all services to be config
 
 ### Initial Architecture
 
-The application consists of three independent services communicating through a Docker network.
-
-```mermaid
 flowchart TD
-    U[User / Browser]
-    W[Flask Web Application]
-    D[(MySQL Database)]
-    R[(Redis Cache)]
+    U["User / Browser"]
+    W["Flask Web Application"]
+    D[("MySQL Database")]
+    R[("Redis Cache")]
 
-    U -->|HTTP :5000| W
-    W -->|Database Connection| D
-    W -->|Cache Connection| R
+    U -->|"HTTP :5000"| W
+    W -->|"Database Connection"| D
+    W -->|"Cache Connection"| R
 
-    subgraph Docker Compose Environment
+    subgraph Docker_Compose["Docker Compose Environment"]
         W
         D
         R
     end
+
 ```
 
 ### Services and Their Responsibilities
