@@ -1,0 +1,93 @@
+services:
+  web:
+    build: .
+    container_name: flask-web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    networks:
+      - frontend_net
+      - backend_net
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.tier: "frontend"
+      com.example.service: "flask-web"
+
+  db:
+    image: mysql:8.4
+    container_name: app-mysql
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root --silent || mysqladmin ping -h 127.0.0.1 -u $$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.tier: "database"
+      com.example.service: "mysql"
+
+  redis:
+    image: redis:7-alpine
+    container_name: app-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.tier: "cache"
+      com.example.service: "redis"
+
+networks:
+  frontend_net:
+    name: app_frontend_net
+    driver: bridge
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.scope: "frontend"
+  backend_net:
+    name: app_backend_net
+    driver: bridge
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.scope: "backend"
+
+volumes:
+  db_data:
+    name: app_mysql_data
+    driver: local
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.data: "mysql"
+  redis_data:
+    name: app_redis_data
+    driver: local
+    labels:
+      com.example.project: "multi-container-app"
+      com.example.data: "redis"

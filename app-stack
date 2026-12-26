@@ -1,0 +1,6 @@
+app-stack/
+├── Dockerfile
+├── requirements.txt
+├── app.py
+├── .env
+└── docker-compose.yml
